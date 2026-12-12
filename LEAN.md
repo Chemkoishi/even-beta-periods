@@ -57,9 +57,9 @@ The vanishing ideal of $(t,x)$ over the algebraic numbers is zero if and only if
 
 [Joint.lean](Joint.lean) proves a conditional joint result. Assume the upstream propositions `Hoffman.FreeGenerators` and `DirichletOverOne`. The first supplies a family of algebraically independent generators over the algebraic numbers, including $\pi^2$ and all odd zeta values from $\zeta(3)$ onward. Each generator lies in the multiple zeta field. The second gives independence of the even beta family over a field containing that field. By transitivity these families are jointly independent. If $\pi$ were algebraic over the other coordinates then $\pi^2$ would also be algebraic over them. Thus we may replace $\pi^2$ by $\pi$ and restrict to
 
-$
+$$
 \pi,\quad (\zeta(2n+3))_{n\ge 0},\quad (\beta(2n+2))_{n\ge 0}.
-$
+$$
 
 In particular the orbit criterion applies at $t=2\pi$ over the algebraic numbers. This obtains stability from independence, so it gives no independent arithmetic proof of stability. The beta-only implication in [EvenBetaOne.lean](EvenBetaOne.lean) does not require the Hoffman hypothesis.
 
