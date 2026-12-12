@@ -1,0 +1,2 @@
+'EvenBeta.Orbit.stable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.Orbit.even_beta_stable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
