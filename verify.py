@@ -14,6 +14,7 @@ STAGES = [
     ('statement', 'MixedTate.OverOne', ['EvenBetaOne']),
     ('quarter', 'Shared.CDer', ['QuarterTurn']),
     ('roots', 'Shared.CDer', ['TwoRoots']),
+    ('orbit', 'Shared.CDer', ['Orbit']),
     ('direct', 'MixedTate.Dirichlet.Velocity', ['AtI']),
     ('velocity', 'MixedTate.Dirichlet.Proof', ['EvenBetaVelocity']),
     ('full', 'Proofs.CommonPeriodFields', ['EvenBeta','BetaDirect']),
