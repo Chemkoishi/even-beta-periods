@@ -13,8 +13,10 @@ STAGES = [
     ('core', 'MixedTate.Dirichlet.Over', ['EvenBetaCore','RankTwo','EvenBetaOver']),
     ('statement', 'MixedTate.OverOne', ['EvenBetaOne']),
     ('quarter', 'Shared.CDer', ['QuarterTurn']),
+    ('roots', 'Shared.CDer', ['TwoRoots']),
+    ('direct', 'MixedTate.Dirichlet.Velocity', ['AtI']),
     ('velocity', 'MixedTate.Dirichlet.Proof', ['EvenBetaVelocity']),
-    ('full', 'Proofs.CommonPeriodFields', ['EvenBeta']),
+    ('full', 'Proofs.CommonPeriodFields', ['EvenBeta','BetaDirect']),
 ]
 ALLOWED = {'propext','Classical.choice','Quot.sound'}
 def check_report(src, log):
@@ -76,7 +78,7 @@ def main():
         visit(PREFIX+mod)
         for f in local:
             for n in imports((ROOT/(f+'.lean')).read_text(encoding='utf8')):
-                if not n.startswith(('EvenBeta','RankTwo')):
+                if not n.startswith(('EvenBeta','RankTwo','QuarterTurn','TwoRoots','AtI')):
                     visit(n)
         steps.append((label,len(modules),local))
         if args.stage==label:
