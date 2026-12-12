@@ -1,6 +1,14 @@
 # Even Dirichlet beta values as rank-two periods
 
-**Research note v0.1 · 2026-12-13 · AI-assisted draft for review**
+**Han Yuxiang and Mao Zhimou, with assistance from ChatGPT 6.3 Astra**
+
+**Lean 4 update · 13 December 2026**
+
+[Verification guide and proof outline](LEAN.md) · [Conditional specialization](EvenBetaOne.lean) · [Two-root criterion](QuarterTurn.lean) · [Full build target](EvenBeta.lean)
+
+Lean 4.34.1 checked 29 axiom reports across the core, statement and two-root stages. In particular, the exact OpenAI/math proposition `DirichletOverOne` implies algebraic independence of the even beta family and transcendence at every positive even integer. The proof of that upstream proposition still needs an end-to-end check in this project. The two-root argument isolates a separate sufficient condition on derivations at $i$ and $-i$. No unconditional numerical claim is made on the basis of these checks alone.
+
+## Original rank-two research note
 
 We compute a mixed Hodge group unconditionally. **Algebraic independence of the numbers is conditional.** The arithmetic argument uses specified inputs from two recent preprints. We have not independently verified those inputs. No priority claim is made.
 
@@ -8,7 +16,7 @@ We compute a mixed Hodge group unconditionally. **Algebraic independence of the 
 
 Put $T=2\pi i$, $k=\overline{\mathbb Q}$ inside $\mathbb C$, and $\beta(s)=\sum_{a\ge0}(-1)^a/(2a+1)^s$. Take any finite nonempty set $J$ of distinct positive even integers. Write $d=|J|$ and $N=\max J$.
 
-The order-$N$ classical polylogarithm fibre at $i$ contains rational mixed Hodge substructures $E_j$ for $j\in J$ with period matrices
+The order $N$ classical polylogarithm fibre at $i$ contains rational mixed Hodge substructures $E_j$ for $j\in J$ with period matrices
 
 $$
 B_j=\begin{pmatrix}1&i\beta(j)\\0&T^j\end{pmatrix}.
@@ -20,7 +28,7 @@ For example $J=\{2,4\}$ gives a group of dimension three. The corresponding nume
 
 ## 1. Rational reduction of the period matrix
 
-Use Dupont–Fresán [DF, (1.2), §§1.1, 3.3–3.4]. Index rows and columns from zero. In rational Betti coordinates the columns of the matrix give the algebraic de Rham basis. The top row is $(1,L_1,\ldots,L_N)$ with $L_s=\operatorname{Li}_s(i)$ on the principal branch. Column zero is the first coordinate vector. For $1\le r\le s\le N$ the lower block has entries
+Use Dupont–Fresán [DF, (1.2), §§1.1, 3.3–3.4]. Index rows and columns from zero. In rational Betti coordinates the columns of the matrix give the algebraic de Rham basis. The top row is $(1,L_1,\ldots,L_N)$ with $L_s=\mathrm{Li}_s(i)$ on the principal branch. Column zero is the first coordinate vector. For $1\le r\le s\le N$ the lower block has entries
 
 $$
 T^r\frac{\log(i)^{s-r}}{(s-r)!}=\frac{T^s}{4^{s-r}(s-r)!},
@@ -29,10 +37,10 @@ $$
 and zeros below the diagonal. For the shift matrix $S$ with ones on the first superdiagonal this block equals
 
 $$
-\exp(S/4)\operatorname{diag}(T,T^2,\dots,T^N).
+\exp(S/4)\mathrm{diag}(T,T^2,\dots,T^N).
 $$
 
-Left multiplication by $\operatorname{diag}(1,\exp(-S/4))$ is a rational Betti basis change since $S^N=0$. It preserves the ascending weight flag, diagonalizes the lower block, and leaves the top row unchanged.
+Left multiplication by $\mathrm{diag}(1,\exp(-S/4))$ is a rational Betti basis change since $S^N=0$. It preserves the ascending weight flag, diagonalizes the lower block, and leaves the top row unchanged.
 
 Separating even and odd terms gives $L_j=-2^{-j}(1-2^{1-j})\zeta(j)+i\beta(j)$ for $j\ge2$. Euler's formula for even $j$ gives
 
@@ -68,7 +76,7 @@ This argument uses distinct weights as well as nonsplitting. It gives no uncondi
 
 **(C) Comparison.** Use the compatibility on diagrams and integral extension classes from [Z, §3.2 and Appendix A] and the argument of [Z, §4.2] over $F=\mathbb Q(i)$ for Tate extensions of index at least two. Here are the details of the needed transfer.
 
-By [DF, Theorem 3.3], at $i$ the quotient by the bottom line is $\operatorname{Sym}^{N-1} K_i(-1)$, where $K_i$ is the Kummer motive of the point $i$. This motive splits with rational coefficients since $i$ is torsion in $F^\times$. Equivalently the Hodge Kummer extension splits at both embeddings by $\log(\pm i)/T=\pm1/4$ and one applies [DG, Proposition 2.14] with all embeddings. The quotient therefore splits into distinct Tate lines $\mathbb Q(-r)$ for $1\le r\le N$. Pull back along the summand of index $j$. In the quotient its complexification is the unique line $W_{2j}\cap F^j$, the image of column $j$. Its preimage is exactly the plane in §2. Thus the planes are motivic, and Galois stability is not being inferred from a single Hodge embedding. The selected de Rham columns come from algebraic forms.
+By [DF, Theorem 3.3], at $i$ the quotient by the bottom line is $\mathrm{Sym}^{N-1} K_i(-1)$, where $K_i$ is the Kummer motive of the point $i$. This motive splits with rational coefficients since $i$ is torsion in $F^\times$. Equivalently the Hodge Kummer extension splits at both embeddings by $\log(\pm i)/T=\pm1/4$ and one applies [DG, Proposition 2.14] with all embeddings. The quotient therefore splits into distinct Tate lines $\mathbb Q(-r)$ for $1\le r\le N$. Pull back along the summand of index $j$. In the quotient its complexification is the unique line $W_{2j}\cap F^j$, the image of column $j$. Its preimage is exactly the plane in §2. Thus the planes are motivic, and Galois stability is not being inferred from a single Hodge embedding. The selected de Rham columns come from algebraic forms.
 
 Twist by $j$. The motivic class is nonzero since a splitting would split the Hodge realization. The statement of the injectivity lemma in [Z] concerns a smaller category, but its proof after passage to $F$ works with $A=H^1_{\rm mot}(F,\mathbb Z(j))$ for all $j\ge2$. Finite generation there uses the motivic spectral sequence, cohomological dimension two, absence of real places and Quillen localization. No oddness condition enters. Take an integral multiple $a$ of our class. Use
 
@@ -82,7 +90,7 @@ The cyclotomic character has infinite image. Applying §3 to the 2-adic Galois c
 
 ### Smooth presentation for the period bound
 
-By [DF, Definition 3.1] the pair giving the degree-$N$ cohomology at $i$ is
+By [DF, Definition 3.1] the pair giving the degree $N$ cohomology at $i$ is
 
 $$
 X=\mathbb A_F^N\setminus\{1-i t_1\cdots t_N=0\},\qquad D=X\cap\bigcup_r\{t_r(t_r-1)=0\}.
@@ -105,7 +113,7 @@ This supplies smooth affine cohomology, twists and compatible subobjects under (
 **(P) Restricted period bound.** Invoke just the last inequality of [M, Theorem 7.3] on these systems. Write $G_2$ for the identity component of the 2-adic algebraic monodromy group and $B$ for the direct sum period matrix. Inversion leaves the field of entries unchanged. Under (C) and (P),
 
 $$
-\operatorname{trdeg}_k k(\pi,\beta(j):j\in J)=\operatorname{trdeg}_k k(B)\ge\dim G_2=d+1.
+\mathrm{trdeg}_k k(\pi,\beta(j):j\in J)=\mathrm{trdeg}_k k(B)\ge\dim G_2=d+1.
 $$
 
 There are only $d+1$ generators, so they are algebraically independent. This would also imply algebraic independence of the normalized values $\beta(j)/\pi^j$ over $k(\pi)$. Once the group computation is in place, proving the restricted inequality for this family is as hard as the target numerical statement. This note does not verify the upstream period theorem.
