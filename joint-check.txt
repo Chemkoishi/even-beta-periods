@@ -1,0 +1,5 @@
+'EvenBeta.joint_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.joint_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.pi_odd_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.two_pi_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.period_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
