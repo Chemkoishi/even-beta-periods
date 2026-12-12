@@ -5,7 +5,7 @@
 
 ## Verification status
 
-The first six stages were checked with Lean 4.34.1 on Windows. The 40 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
+The first seven stages were checked with Lean 4.34.1 on Windows. The 45 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
 
 | Stage | What is checked | Record |
 | --- | --- | --- |
@@ -15,7 +15,8 @@ The first six stages were checked with Lean 4.34.1 on Windows. The 40 axiom repo
 | roots | Even-weight velocity and path series assumptions imply the two-root criterion | [4 reports](roots-check.txt) |
 | orbit | Two-map criterion for arbitrary index sets and the entire even beta family | [2 reports](orbit-check.txt) |
 | joint | Joint independence and period stability from two explicit upstream hypotheses | [5 reports](joint-check.txt) |
-| direct | Instantiate both assumptions for the upstream path and velocity definitions | [Build target](AtI.lean) |
+| path | Actual path series and two-root identities, plus the implication from the even velocity law | [5 reports](path-check.txt) |
+| direct | Specialize the upstream velocity theorem to the even velocity law | [Build target](AtI.lean) |
 | velocity | The implication from PolylogVelocityTheorem via the upstream Fourier argument | [Build target](EvenBetaVelocity.lean) |
 | full | Application of DirichletOverOne.assembled with no extra numerical premise | [Dirichlet](EvenBeta.lean), [direct](BetaDirect.lean) and [joint](JointFull.lean) targets |
 
@@ -41,7 +42,7 @@ No commutation between $D$ and complex conjugation is assumed. For each $n$ it s
 
 [RankTwo.lean](RankTwo.lean) checks the imaginary part of the polylogarithm series, a one-variable translation criterion, lower-block coefficient cancellation, two matrix operations, a nonsplitting obstruction and a dimension lemma for stable subspaces with nonzero coordinate projections. It does not formalize the identification of the entire Hodge group.
 
-[TwoRoots.lean](TwoRoots.lean) checks that the depth-one series law and the velocity law in even weights give the two required derivations. The proof specializes to the identity and complex conjugation. In weight $s=2n+2$ their difference acts by $8s\beta(s)$ on the target beta value and vanishes on earlier ones. The direct proof only evaluates the law at the two fourth roots $i$ and $-i$. It does not use independence of the entire Dirichlet family. The unverified steps are the imports and applications in the direct and full build targets.
+[TwoRoots.lean](TwoRoots.lean) checks that the depth-one series law and the velocity law in even weights give the two required derivations. The proof specializes to the identity and complex conjugation. In weight $s=2n+2$ their difference acts by $8s\beta(s)$ on the target beta value and vanishes on earlier ones. The direct proof only evaluates the law at the two fourth roots $i$ and $-i$. It does not use independence of the entire Dirichlet family. [PathBeta.lean](PathBeta.lean) discharges the series premise with the upstream theorem `hasSum_pathLi`. In particular, `path_difference` and `path_derivative` have no velocity hypothesis. The theorem `path_even` still requires `EvenLaw pathLi F1 mzvField`. The remaining build targets are direct, velocity and full.
 
 ## A two-map criterion for finite and infinite families
 
@@ -75,15 +76,16 @@ bash verify.sh quarter
 bash verify.sh roots
 bash verify.sh orbit
 bash verify.sh joint
+BETA_SERIAL=1 bash verify.sh path
 bash verify.sh direct
 bash verify.sh velocity
 bash verify.sh full
 ```
 
-For existing checkouts, run the following from the pinned mathlib root after fetching its cache. Use a fresh output directory for an independent replay. The verifier reuses previously compiled upstream modules within a build directory. The full target requires 3,665 upstream source modules and substantial resources.
+For existing checkouts, run the following from the pinned mathlib root after fetching its cache. Use a fresh output directory for an independent replay. The verifier reuses previously compiled upstream modules within a build directory. Set `BETA_SERIAL=1` for single-threaded Lean with asynchronous elaboration disabled. The path stage uses 126 upstream modules including earlier stages. The full target requires 3,665 upstream source modules and substantial resources.
 
 ```bash
-lake env python3 /path/to/even-beta-periods/verify.py joint /path/to/openai-math --out /path/to/new-output
+lake env python3 /path/to/even-beta-periods/verify.py path /path/to/openai-math --out /path/to/new-output
 ```
 
 - [Pinned mathlib version](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
