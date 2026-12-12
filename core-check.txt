@@ -1,0 +1,27 @@
+Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+[1/5] OAI\NumberTheory\Transcendence\MixedTate\Dirichlet\Index.lean
+[2/5] OAI\NumberTheory\Transcendence\Basic.lean
+[3/5] OAI\NumberTheory\Transcendence\MixedTate\Hoffman\Defs.lean
+[4/5] OAI\NumberTheory\Transcendence\MixedTate\MZVField.lean
+[5/5] OAI\NumberTheory\Transcendence\MixedTate\Dirichlet\Over.lean
+'EvenBeta.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.from_field' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.beta_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.specializeFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.all_even_of_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+'EvenBeta.polyI_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.oneStep_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.lower_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.remove_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.nonsplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.weight_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+'EvenBeta.over_mzv_of_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.over_qbar_of_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.independent_of_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.transcendental_of_dirichlet' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PASS core, 17 cumulative axiom reports
