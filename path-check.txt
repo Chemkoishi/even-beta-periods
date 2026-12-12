@@ -1,0 +1,5 @@
+'EvenBeta.path_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.path_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.path_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.path_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.path_even' depends on axioms: [propext, Classical.choice, Quot.sound]
