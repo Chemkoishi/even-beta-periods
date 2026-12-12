@@ -1,0 +1,7 @@
+'EvenBeta.quarter_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.derivative_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.independent_of_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.transcendental_of_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.separated_of_twoPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.independent_of_twoPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.all_even_of_twoPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
