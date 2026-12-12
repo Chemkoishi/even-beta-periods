@@ -1,0 +1,4 @@
+'EvenBeta.eval_ip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.eval_iminus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.twoPoint_of_evenLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.all_even_of_evenLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
