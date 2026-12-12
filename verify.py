@@ -16,6 +16,7 @@ STAGES = [
     ('roots', 'Shared.CDer', ['TwoRoots']),
     ('orbit', 'Shared.CDer', ['Orbit']),
     ('joint', 'MixedTate.OverOne', ['Joint']),
+    ('path', 'MixedTate.Dirichlet.Li', ['PathBeta']),
     ('direct', 'MixedTate.Dirichlet.Velocity', ['AtI']),
     ('velocity', 'MixedTate.Dirichlet.Proof', ['EvenBetaVelocity']),
     ('full', 'Proofs.CommonPeriodFields', ['EvenBeta','BetaDirect','JointFull']),
@@ -80,7 +81,7 @@ def main():
         visit(PREFIX+mod)
         for f in local:
             for n in imports((ROOT/(f+'.lean')).read_text(encoding='utf8')):
-                if not n.startswith(('EvenBeta','RankTwo','QuarterTurn','TwoRoots','AtI','Orbit','Joint')):
+                if not n.startswith(('EvenBeta','RankTwo','QuarterTurn','TwoRoots','AtI','Orbit','Joint','PathBeta')):
                     visit(n)
         steps.append((label,len(modules),local))
         if args.stage==label:
@@ -104,6 +105,8 @@ def main():
             return 0
         o.parent.mkdir(parents=True,exist_ok=True)
         cmd=['lean']+([] if local else ['-DautoImplicit=false'])+['-o',str(o),str(path)]
+        if os.environ.get('BETA_SERIAL') == '1':
+            cmd[1:1]=['-j1','-DElab.async=false']
         result=sp.run(cmd,cwd=cwd,stdout=sp.PIPE,stderr=sp.STDOUT)
         log=result.stdout.decode('utf8',errors='replace')
         o.with_suffix('.log').write_text(log,encoding='utf8')
