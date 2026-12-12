@@ -1,0 +1,126 @@
+"""Replay the Lean checks in a clean, pinned mathlib project.
+Han Yuxiang and Mao Zhimou, with assistance from ChatGPT 6.3 Astra.
+See LEAN.md. There are no synthesized declarations or placeholder modules.
+"""
+from pathlib import Path
+import argparse, hashlib, os, re, subprocess as sp, sys
+
+OAI = '0a7d702ba75db81ba09de7600adeefcd637588c1'
+ML = 'd13f23b723b8a846827a245b89c10fc7d3f11612'
+PREFIX = 'OAI.NumberTheory.Transcendence.'
+ROOT = Path(__file__).resolve().parent
+STAGES = [
+    ('core', 'MixedTate.Dirichlet.Over', ['EvenBetaCore','RankTwo','EvenBetaOver']),
+    ('statement', 'MixedTate.OverOne', ['EvenBetaOne']),
+    ('quarter', 'Shared.CDer', ['QuarterTurn']),
+    ('velocity', 'MixedTate.Dirichlet.Proof', ['EvenBetaVelocity']),
+    ('full', 'Proofs.CommonPeriodFields', ['EvenBeta']),
+]
+ALLOWED = {'propext','Classical.choice','Quot.sound'}
+def check_report(src, log):
+    if re.search(r'\bsorryAx\b|declaration uses .sorry.',log):
+        raise ValueError('Unresolved proof in '+src.name)
+    names = re.findall(r'(?m)^#print axioms (\S+)',src.read_text(encoding='utf8'))
+    if not names:
+        raise ValueError('No axiom checks in '+src.name)
+    for name in names:
+        match = re.search(re.escape("'"+name+"'")+r'\s+depends on axioms:\s*\[([^\]]*)\]',log)
+        if not match:
+            raise ValueError('Missing report for '+name)
+        extra = {a.strip() for a in match[1].split(',')} - ALLOWED
+        if extra:
+            raise ValueError(f'{name} depends on {extra}')
+    return len(names)
+
+def git(repo,*args):
+    return sp.check_output(['git','-C',str(repo),*args]).decode().strip()
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('stage', choices=[s[0] for s in STAGES])
+    p.add_argument('upstream',type=Path,help='openai/math checkout, with lean/OAI/NumberTheory')
+    p.add_argument('--plan',action='store_true',help='only check source hashes and print Mathlib cache targets')
+    p.add_argument('--out',type=Path,default=Path('.beta-build'))
+    args=p.parse_args()
+    up=args.upstream.resolve()
+    if git(up,'rev-parse','HEAD') != OAI or git('.','rev-parse','HEAD') != ML:
+        raise SystemExit('Expected the exact commits in LEAN.md. Run from the mathlib checkout.')
+    base=up/'lean'
+    hashes={}
+    for line in git(up,'ls-tree','-r',OAI,'--','lean/OAI/NumberTheory').splitlines():
+        obj,path=line.split('\t',1)
+        hashes[path]=obj.split()[2]
+    out=args.out.resolve()
+    modules={}
+    cache=set()
+    def visit(name):
+        if name.startswith('Mathlib'):
+            cache.add(name)
+            return
+        if name in modules or name.startswith('Lean'):
+            return
+        if not name.startswith('OAI.'):
+            raise ValueError('Unexpected dependency '+name)
+        path=Path(name.replace('.','/')+'.lean')
+        data=(base/path).read_bytes().replace(b'\r\n',b'\n')
+        h=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+        if h!=hashes.get('lean/'+path.as_posix()):
+            raise ValueError('Unpinned source '+str(path))
+        for n in imports(data.decode('utf8')):
+            visit(n)
+        modules[name]=path
+    def imports(text):
+        return re.findall(r'(?m)^(?:public |private |meta |all )*import (?:all )?([^\s/]+)',text)
+    steps=[]
+    for label,mod,local in STAGES:
+        visit(PREFIX+mod)
+        for f in local:
+            for n in imports((ROOT/(f+'.lean')).read_text(encoding='utf8')):
+                if not n.startswith(('EvenBeta','RankTwo')):
+                    visit(n)
+        steps.append((label,len(modules),local))
+        if args.stage==label:
+            break
+    if args.plan:
+        print(' '.join(sorted(cache)))
+        return
+    version=sp.check_output(['lean','--version']).decode().strip()
+    print(version,flush=True)
+    if 'version 4.34.1,' not in version:
+        raise SystemExit('Expected Lean 4.34.1')
+    if not os.environ.get('LEAN_PATH'):
+        raise SystemExit('Run via lake env from the pinned mathlib project')
+    # A dedicated output folder prevents an old olean from masking a failed build.
+    out.mkdir(parents=True,exist_ok=True)
+    os.environ['LEAN_PATH']=str(out)+os.pathsep+os.environ['LEAN_PATH']
+    def compile_file(cwd,path,local=False):
+        o=out/path.with_suffix('.olean')
+        done=o.with_suffix('.ok')
+        if not local and done.exists() and o.exists() and done.read_text()==OAI:
+            return 0
+        o.parent.mkdir(parents=True,exist_ok=True)
+        cmd=['lean']+([] if local else ['-DautoImplicit=false'])+['-o',str(o),str(path)]
+        result=sp.run(cmd,cwd=cwd,stdout=sp.PIPE,stderr=sp.STDOUT)
+        log=result.stdout.decode('utf8',errors='replace')
+        o.with_suffix('.log').write_text(log,encoding='utf8')
+        if result.returncode or local:
+            print(log,flush=True)
+        result.check_returncode()
+        if not o.exists() or re.search(r'\bsorryAx\b|declaration uses .sorry.',log):
+            raise ValueError('Check failed for '+str(path))
+        if local:
+            return check_report(cwd/path,log)
+        done.write_text(OAI)
+        return 0
+    start=0
+    tests=0
+    for label,end,local in steps:
+        for i,path in enumerate(list(modules.values())[start:end],start+1):
+            print(f'[{i}/{len(modules)}] {path}',flush=True)
+            compile_file(base,path)
+        start=end
+        for f in local:
+            tests+=compile_file(ROOT,Path(f+'.lean'),True)
+        print(f'PASS {label}, {tests} cumulative axiom reports',flush=True)
+if __name__=='__main__':
+    main()
