@@ -17,6 +17,7 @@ STAGES = [
     ('orbit', 'Shared.CDer', ['Orbit']),
     ('joint', 'MixedTate.OverOne', ['Joint']),
     ('path', 'MixedTate.Dirichlet.Li', ['PathBeta']),
+    ('hodge', 'Geo.Deligne.AlgHodge', ['GeoCheck']),
     ('direct', 'MixedTate.Dirichlet.Velocity', ['AtI']),
     ('velocity', 'MixedTate.Dirichlet.Proof', ['EvenBetaVelocity']),
     ('full', 'Proofs.CommonPeriodFields', ['EvenBeta','BetaDirect','JointFull']),
@@ -56,6 +57,26 @@ def main():
         obj,path=line.split('\t',1)
         hashes[path]=obj.split()[2]
     out=args.out.resolve()
+    compact=os.environ.get('BETA_COMPACT') == '1'
+    if compact:
+        out=out/'compact-v1'
+    def proof_source(path):
+        before="""  rw [dRFunit, dRinc, unit_naturality, LogToD, dRunit, restrict_fullUnit]
+  rfl"""
+        after="""  exact (unit_naturality ((LogOpen K).comp (Loginc K p))).trans
+    ((Cx.NatX.comp_assoc (Deligne.unit (restrictBasis (N K))) (LogOpen K) (Loginc K p)).symm.trans
+      (congrArg (fun u => (Cx.NatX.comp u (LogOpen K)).comp (Loginc K p))
+        (restrict_fullUnit (N K)).symm))"""
+        data=(base/path).read_bytes().replace(b'\r\n',b'\n')
+        if hashlib.sha256(data).hexdigest()!='70147bad451dd6b17559d2fcc24147fec3632a915a356ff7c741649feb1219fc':
+            raise ValueError('Unexpected AlgHodge input')
+        data=data.replace(before.encode(),after.encode(),1)
+        if hashlib.sha256(data).hexdigest()!='7a881d96501f900898caef535326204fd7029bedf542baabfcd84579437a7bc0':
+            raise ValueError('Unexpected AlgHodge proof')
+        work=out/'proof-source'
+        (work/path).parent.mkdir(parents=True,exist_ok=True)
+        (work/path).write_bytes(data)
+        return work
     modules={}
     cache=set()
     def visit(name):
@@ -104,9 +125,13 @@ def main():
         if not local and done.exists() and o.exists() and done.read_text()==OAI:
             return 0
         o.parent.mkdir(parents=True,exist_ok=True)
+        if compact and not local and path.as_posix()=='OAI/NumberTheory/Transcendence/Geo/Deligne/AlgHodge.lean':
+            cwd=proof_source(path)
         cmd=['lean']+([] if local else ['-DautoImplicit=false'])+['-o',str(o),str(path)]
         if os.environ.get('BETA_SERIAL') == '1':
             cmd[1:1]=['-j1','-DElab.async=false']
+        if os.environ.get('BETA_MEMORY_MB'):
+            cmd.insert(1,'-M'+str(int(os.environ['BETA_MEMORY_MB'])))
         result=sp.run(cmd,cwd=cwd,stdout=sp.PIPE,stderr=sp.STDOUT)
         log=result.stdout.decode('utf8',errors='replace')
         o.with_suffix('.log').write_text(log,encoding='utf8')
@@ -119,6 +144,8 @@ def main():
             return check_report(cwd/path,log)
         done.write_text(OAI)
         return 0
+    if compact:
+        print('BETA_COMPACT=1: alternate proof of Geo.dRinc_unit, isolated output',flush=True)
     start=0
     tests=0
     for label,end,local in steps:
