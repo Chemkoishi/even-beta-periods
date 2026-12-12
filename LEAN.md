@@ -5,7 +5,7 @@
 
 ## Verification status
 
-The first nine stages were checked with Lean 4.34.1 on Windows. The 50 axiom reports (49 distinct declarations, with `path_series` checked twice) contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
+The first ten stages were checked with Lean 4.34.1 on Windows. The 52 axiom reports (51 distinct declarations, with `path_series` checked twice) contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
 
 | Stage | What is checked | Record |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ The first nine stages were checked with Lean 4.34.1 on Windows. The 50 axiom rep
 | path | Actual path series and two-root identities, plus the implication from the even velocity law | [5 reports](path-check.txt) |
 | hodge | Alternate proof of the unchanged upstream lemma `Geo.dRinc_unit` | [1 report](hodge-check.txt) |
 | direct | [Apply the upstream velocity theorem at the two fourth roots](AtI.lean) | [4 reports](direct-check.txt) |
-| velocity | The implication from PolylogVelocityTheorem via the upstream Fourier argument | [Build target](EvenBetaVelocity.lean) |
+| velocity | [Use the upstream Fourier argument](EvenBetaVelocity.lean) | [2 reports](velocity-check.txt) |
 | full | Application of DirichletOverOne.assembled with no extra numerical premise | [Dirichlet](EvenBeta.lean), [direct](BetaDirect.lean) and [joint](JointFull.lean) targets |
 
 ## The direct specialization
@@ -43,7 +43,7 @@ No commutation between $D$ and complex conjugation is assumed. For each $n$ it s
 
 [RankTwo.lean](RankTwo.lean) checks the imaginary part of the polylogarithm series, a one-variable translation criterion, lower-block coefficient cancellation, two matrix operations, a nonsplitting obstruction and a dimension lemma for stable subspaces with nonzero coordinate projections. It does not formalize the identification of the entire Hodge group.
 
-[TwoRoots.lean](TwoRoots.lean) checks that the depth-one series law and the velocity law in even weights give the two required derivations. The proof specializes to the identity and complex conjugation. In weight $s=2n+2$ their difference acts by $8s\beta(s)$ on the target beta value and vanishes on earlier ones. The direct proof only evaluates the law at the two fourth roots $i$ and $-i$. It does not use independence of the entire Dirichlet family. [PathBeta.lean](PathBeta.lean) discharges the series premise with the upstream theorem `hasSum_pathLi`. In particular, `path_difference` and `path_derivative` have no velocity hypothesis. The theorem `path_even` still requires `EvenLaw pathLi F1 mzvField`. [AtI.lean](AtI.lean) discharges that assumption using `PolylogVelocityTheorem` as its sole arithmetic hypothesis. It does not use `DirichletOverOne`. The remaining build targets are velocity and full.
+[TwoRoots.lean](TwoRoots.lean) checks that the depth-one series law and the velocity law in even weights give the two required derivations. The proof specializes to the identity and complex conjugation. In weight $s=2n+2$ their difference acts by $8s\beta(s)$ on the target beta value and vanishes on earlier ones. The direct proof only evaluates the law at the two fourth roots $i$ and $-i$. It does not use independence of the entire Dirichlet family. [PathBeta.lean](PathBeta.lean) discharges the series premise with the upstream theorem `hasSum_pathLi`. In particular, `path_difference` and `path_derivative` have no velocity hypothesis. The theorem `path_even` still requires `EvenLaw pathLi F1 mzvField`. [AtI.lean](AtI.lean) discharges that assumption using `PolylogVelocityTheorem` as its sole arithmetic hypothesis. It does not use `DirichletOverOne`. [EvenBetaVelocity.lean](EvenBetaVelocity.lean) separately derives the result through the upstream Fourier argument. Both proofs require the same velocity theorem. Only the full stage calls its assembled proof.
 
 ## A two-map criterion for finite and infinite families
 
@@ -92,7 +92,7 @@ bash verify.sh full
 For existing checkouts, run the following from the pinned mathlib root after fetching its cache. Use a fresh output directory for an independent replay. The verifier reuses previously compiled upstream modules within a build directory. Set `BETA_SERIAL=1` for single-threaded Lean with asynchronous elaboration disabled. The path stage uses 126 upstream modules including earlier stages. The full target requires 3,665 upstream source modules and substantial resources.
 
 ```bash
-lake env python3 /path/to/even-beta-periods/verify.py direct /path/to/openai-math --out /path/to/new-output
+BETA_COMPACT=1 BETA_SERIAL=1 BETA_MEMORY_MB=7600 lake env python3 /path/to/even-beta-periods/verify.py velocity /path/to/openai-math --out /path/to/new-output
 ```
 
 - [Pinned mathlib version](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
