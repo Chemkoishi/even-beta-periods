@@ -1,0 +1,2 @@
+'EvenBeta.independent_of_velocity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.all_even_of_velocity' depends on axioms: [propext, Classical.choice, Quot.sound]
