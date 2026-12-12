@@ -2,7 +2,7 @@
 Research: Han Yuxiang and Mao Zhimou, with assistance from ChatGPT 6.3 Astra.
 This target bypasses the general Dirichlet independence theorem.
 -/
-import TwoRoots
+import PathBeta
 import OAI.NumberTheory.Transcendence.MixedTate.OverOne
 import OAI.NumberTheory.Transcendence.MixedTate.Dirichlet.Li
 import OAI.NumberTheory.Transcendence.MixedTate.Dirichlet.Velocity
@@ -12,9 +12,6 @@ open OAI.NumberTheory.Transcendence.Curves
 open OAI.NumberTheory.Transcendence.MixedTate
 
 namespace EvenBeta
-
-theorem path_series : SeriesLaw pathLi :=
-  fun _ h d hd => hasSum_pathLi h d hd
 
 theorem path_law (h : PolylogVelocityTheorem) : EvenLaw pathLi F1 mzvField := by
   intro n
