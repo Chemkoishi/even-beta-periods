@@ -5,7 +5,7 @@
 
 ## Verification status
 
-The first four stages were checked with Lean 4.34.1 on Windows. The 33 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
+The first five stages were checked with Lean 4.34.1 on Windows. The 35 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
 
 | Stage | What is checked | Record |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ The first four stages were checked with Lean 4.34.1 on Windows. The 33 axiom rep
 | statement | Implications from the exact DirichletOverOne proposition in OpenAI/math | [5 reports](statement-check.txt) |
 | quarter | An alternative reduction using two primitive fourth roots of unity | [7 reports](quarter-check.txt) |
 | roots | Even-weight velocity and path series assumptions imply the two-root criterion | [4 reports](roots-check.txt) |
+| orbit | Two-map criterion for arbitrary index sets and the entire even beta family | [2 reports](orbit-check.txt) |
 | direct | Instantiate both assumptions for the upstream path and velocity definitions | [Build target](AtI.lean) |
 | velocity | The implication from PolylogVelocityTheorem via the upstream Fourier argument | [Build target](EvenBetaVelocity.lean) |
 | full | Application of DirichletOverOne.assembled with no extra numerical premise | [Dirichlet](EvenBeta.lean) and [direct](BetaDirect.lean) targets |
@@ -41,15 +42,15 @@ No commutation between $D$ and complex conjugation is assumed. For each $n$ it s
 
 [TwoRoots.lean](TwoRoots.lean) checks that the depth-one series law and the velocity law in even weights give the two required derivations. The proof specializes to the identity and complex conjugation. In weight $s=2n+2$ their difference acts by $8s\beta(s)$ on the target beta value and vanishes on earlier ones. The direct proof only evaluates the law at the two fourth roots $i$ and $-i$. It does not use independence of the entire Dirichlet family. The unverified steps are the imports and applications in the direct and full build targets.
 
-## A finite orbit criterion
+## A two-map criterion for finite and infinite families
 
-The following separate argument is given in prose. Let $t\ne0$ and $x=(x_1,\ldots,x_d)$, with $d\ge1$ and distinct positive integer weights $s_j$. Consider the two maps
+[Orbit.lean](Orbit.lean) proves the equivalence for any index set and distinct natural weights. Its specialization to all even beta values keeps the nonzero first coordinate free. Here is the finite case. Let $t\ne0$ and $x=(x_1,\ldots,x_d)$, with $d\ge1$ and distinct positive integer weights $s_j$. Consider the two maps
 
 $$
 A(T,X)=(2T,X),\qquad B(T,X)=(T,(X_j+T^{s_j})_j).
 $$
 
-The vanishing ideal of $(t,x)$ over the algebraic numbers is zero if and only if it is stable under pullback by both maps. Indeed stability makes every polynomial in the ideal vanish on all finite words. Fix $m\ge d-1$. Apply $B$ an arbitrary $n_r$ times immediately after exactly $r$ doublings for $0\le r<d$, then complete the $m$ doublings. The endpoints are $(2^m t,x+Vn)$ with $V_{jr}=t^{s_j}(2^{s_j})^r$. This matrix is invertible by Vandermonde. A polynomial zero on the nonnegative integer grid is identically zero by induction on the number of variables. Thus $P(2^m t,X)=0$ identically for infinitely many distinct first coordinates, so $P=0$. The converse is immediate. Stability at the actual period point still requires proof.
+The vanishing ideal of $(t,x)$ over the algebraic numbers is zero if and only if it is stable under pullback by both maps. Indeed stability makes every polynomial in the ideal vanish on all finite words. Fix $m\ge d-1$. Apply $B$ an arbitrary $n_r$ times immediately after exactly $r$ doublings for $0\le r<d$, then complete the $m$ doublings. The endpoints are $(2^m t,x+Vn)$ with $V_{jr}=t^{s_j}(2^{s_j})^r$. This matrix is invertible by Vandermonde. A polynomial zero on the nonnegative integer grid is identically zero by induction on the number of variables. Thus $P(2^m t,X)=0$ identically for infinitely many distinct first coordinates, so $P=0$. The converse is immediate. For an infinite index set, every relation involves finitely many variables. The formal proof uses interpolation to allow all complex shift parameters. Subtracting a shift at scale $b$ multiplied by $2^{s_k}$ from the same shift at scale $2b$ inserts the factor $2^{s_j}-2^{s_k}$ in coordinate $j$. Iterating kills any prescribed finite set of unwanted coordinates and preserves a nonzero component in the desired direction. This gives arbitrary assignments on the variables of the relation. Stability at the actual period point still requires proof.
 
 ## Reproduce the checks
 
@@ -61,6 +62,7 @@ bash verify.sh core
 bash verify.sh statement
 bash verify.sh quarter
 bash verify.sh roots
+bash verify.sh orbit
 bash verify.sh direct
 bash verify.sh velocity
 bash verify.sh full
@@ -69,7 +71,7 @@ bash verify.sh full
 For existing checkouts, run the following from the pinned mathlib root after fetching its cache. Use a fresh output directory for an independent replay. The verifier reuses previously compiled upstream modules within a build directory. The full target requires 3,665 upstream source modules and substantial resources.
 
 ```bash
-lake env python3 /path/to/even-beta-periods/verify.py roots /path/to/openai-math --out /path/to/new-output
+lake env python3 /path/to/even-beta-periods/verify.py orbit /path/to/openai-math --out /path/to/new-output
 ```
 
 - [Pinned mathlib version](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
