@@ -4,9 +4,9 @@
 
 **Lean 4 update · 13 December 2026**
 
-[Verification guide and proof outline](LEAN.md) · [Conditional specialization](EvenBetaOne.lean) · [Two-root criterion](QuarterTurn.lean) · [Full build target](EvenBeta.lean)
+[Verification guide and proof outline](LEAN.md) · [Conditional specialization](EvenBetaOne.lean) · [Two-root criterion](QuarterTurn.lean) · [Even-weight reduction](TwoRoots.lean) · [Full build target](EvenBeta.lean)
 
-Lean 4.34.1 checked 29 axiom reports across the core, statement and two-root stages. In particular, the exact OpenAI/math proposition `DirichletOverOne` implies algebraic independence of the even beta family and transcendence at every positive even integer. The proof of that upstream proposition still needs an end-to-end check in this project. The two-root argument isolates a separate sufficient condition on derivations at $i$ and $-i$. No unconditional numerical claim is made on the basis of these checks alone.
+Lean 4.34.1 checked 33 axiom reports across the core, statement and two-root stages. In particular, the exact OpenAI/math proposition `DirichletOverOne` implies algebraic independence of the even beta family and transcendence at every positive even integer. The proof of that upstream proposition still needs an end-to-end check in this project. The two-root argument isolates a separate sufficient condition on derivations at $i$ and $-i$. No unconditional numerical claim is made on the basis of these checks alone.
 
 ## Original rank-two research note
 
