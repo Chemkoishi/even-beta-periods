@@ -5,7 +5,7 @@
 
 ## Verification status
 
-The first five stages were checked with Lean 4.34.1 on Windows. The 35 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
+The first six stages were checked with Lean 4.34.1 on Windows. The 40 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
 
 | Stage | What is checked | Record |
 | --- | --- | --- |
@@ -14,9 +14,10 @@ The first five stages were checked with Lean 4.34.1 on Windows. The 35 axiom rep
 | quarter | An alternative reduction using two primitive fourth roots of unity | [7 reports](quarter-check.txt) |
 | roots | Even-weight velocity and path series assumptions imply the two-root criterion | [4 reports](roots-check.txt) |
 | orbit | Two-map criterion for arbitrary index sets and the entire even beta family | [2 reports](orbit-check.txt) |
+| joint | Joint independence and period stability from two explicit upstream hypotheses | [5 reports](joint-check.txt) |
 | direct | Instantiate both assumptions for the upstream path and velocity definitions | [Build target](AtI.lean) |
 | velocity | The implication from PolylogVelocityTheorem via the upstream Fourier argument | [Build target](EvenBetaVelocity.lean) |
-| full | Application of DirichletOverOne.assembled with no extra numerical premise | [Dirichlet](EvenBeta.lean) and [direct](BetaDirect.lean) targets |
+| full | Application of DirichletOverOne.assembled with no extra numerical premise | [Dirichlet](EvenBeta.lean), [direct](BetaDirect.lean) and [joint](JointFull.lean) targets |
 
 ## The direct specialization
 
@@ -50,7 +51,17 @@ $$
 A(T,X)=(2T,X),\qquad B(T,X)=(T,(X_j+T^{s_j})_j).
 $$
 
-The vanishing ideal of $(t,x)$ over the algebraic numbers is zero if and only if it is stable under pullback by both maps. Indeed stability makes every polynomial in the ideal vanish on all finite words. Fix $m\ge d-1$. Apply $B$ an arbitrary $n_r$ times immediately after exactly $r$ doublings for $0\le r<d$, then complete the $m$ doublings. The endpoints are $(2^m t,x+Vn)$ with $V_{jr}=t^{s_j}(2^{s_j})^r$. This matrix is invertible by Vandermonde. A polynomial zero on the nonnegative integer grid is identically zero by induction on the number of variables. Thus $P(2^m t,X)=0$ identically for infinitely many distinct first coordinates, so $P=0$. The converse is immediate. For an infinite index set, every relation involves finitely many variables. The formal proof uses interpolation to allow all complex shift parameters. Subtracting a shift at scale $b$ multiplied by $2^{s_k}$ from the same shift at scale $2b$ inserts the factor $2^{s_j}-2^{s_k}$ in coordinate $j$. Iterating kills any prescribed finite set of unwanted coordinates and preserves a nonzero component in the desired direction. This gives arbitrary assignments on the variables of the relation. Stability at the actual period point still requires proof.
+The vanishing ideal of $(t,x)$ over the algebraic numbers is zero if and only if it is stable under pullback by both maps. Indeed stability makes every polynomial in the ideal vanish on all finite words. Fix $m\ge d-1$. Apply $B$ an arbitrary $n_r$ times immediately after exactly $r$ doublings for $0\le r<d$, then complete the $m$ doublings. The endpoints are $(2^m t,x+Vn)$ with $V_{jr}=t^{s_j}(2^{s_j})^r$. This matrix is invertible by Vandermonde. A polynomial zero on the nonnegative integer grid is identically zero by induction on the number of variables. Thus $P(2^m t,X)=0$ identically for infinitely many distinct first coordinates, so $P=0$. The converse is immediate. For an infinite index set, every relation involves finitely many variables. The formal proof uses interpolation to allow all complex shift parameters. Subtracting a shift at scale $b$ multiplied by $2^{s_k}$ from the same shift at scale $2b$ inserts the factor $2^{s_j}-2^{s_k}$ in coordinate $j$. Iterating kills any prescribed finite set of unwanted coordinates and preserves a nonzero component in the desired direction. This gives arbitrary assignments on the variables of the relation. This equivalence alone leaves stability at the numerical point open.
+
+## Combining odd zeta and even beta values
+
+[Joint.lean](Joint.lean) proves a conditional joint result. Assume the upstream propositions `Hoffman.FreeGenerators` and `DirichletOverOne`. The first supplies a family of algebraically independent generators over the algebraic numbers, including $\pi^2$ and all odd zeta values from $\zeta(3)$ onward. Each generator lies in the multiple zeta field. The second gives independence of the even beta family over a field containing that field. By transitivity these families are jointly independent. If $\pi$ were algebraic over the other coordinates then $\pi^2$ would also be algebraic over them. Thus we may replace $\pi^2$ by $\pi$ and restrict to
+
+$
+\pi,\quad (\zeta(2n+3))_{n\ge 0},\quad (\beta(2n+2))_{n\ge 0}.
+$
+
+In particular the orbit criterion applies at $t=2\pi$ over the algebraic numbers. This obtains stability from independence, so it gives no independent arithmetic proof of stability. The beta-only implication in [EvenBetaOne.lean](EvenBetaOne.lean) does not require the Hoffman hypothesis.
 
 ## Reproduce the checks
 
@@ -63,6 +74,7 @@ bash verify.sh statement
 bash verify.sh quarter
 bash verify.sh roots
 bash verify.sh orbit
+bash verify.sh joint
 bash verify.sh direct
 bash verify.sh velocity
 bash verify.sh full
@@ -71,7 +83,7 @@ bash verify.sh full
 For existing checkouts, run the following from the pinned mathlib root after fetching its cache. Use a fresh output directory for an independent replay. The verifier reuses previously compiled upstream modules within a build directory. The full target requires 3,665 upstream source modules and substantial resources.
 
 ```bash
-lake env python3 /path/to/even-beta-periods/verify.py orbit /path/to/openai-math --out /path/to/new-output
+lake env python3 /path/to/even-beta-periods/verify.py joint /path/to/openai-math --out /path/to/new-output
 ```
 
 - [Pinned mathlib version](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
