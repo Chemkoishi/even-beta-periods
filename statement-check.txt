@@ -1,0 +1,5 @@
+'EvenBeta.bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.bridge_qbar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.bridge_mzv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.bridge_all_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.bridge_series' depends on axioms: [propext, Classical.choice, Quot.sound]
