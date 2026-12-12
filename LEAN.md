@@ -5,15 +5,17 @@
 
 ## Verification status
 
-The first three stages were checked with Lean 4.34.1 on Windows. The 29 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
+The first four stages were checked with Lean 4.34.1 on Windows. The 33 axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`. These reports cover conditional implications and auxiliary lemmas. **No successful end-to-end verification of the unconditional numerical conclusion is claimed here.** A theorem's explicit hypotheses are part of its type and do not appear in its axiom report.
 
 | Stage | What is checked | Record |
 | --- | --- | --- |
 | core | Reindexing, descent to real values, rank-two lemmas and the implication from DirichletOver F | [17 reports](core-check.txt) |
 | statement | Implications from the exact DirichletOverOne proposition in OpenAI/math | [5 reports](statement-check.txt) |
 | quarter | An alternative reduction using two primitive fourth roots of unity | [7 reports](quarter-check.txt) |
+| roots | Even-weight velocity and path series assumptions imply the two-root criterion | [4 reports](roots-check.txt) |
+| direct | Instantiate both assumptions for the upstream path and velocity definitions | [Build target](AtI.lean) |
 | velocity | The implication from PolylogVelocityTheorem via the upstream Fourier argument | [Build target](EvenBetaVelocity.lean) |
-| full | Application of DirichletOverOne.assembled with no extra numerical premise | [Build target](EvenBeta.lean) |
+| full | Application of DirichletOverOne.assembled with no extra numerical premise | [Dirichlet](EvenBeta.lean) and [direct](BetaDirect.lean) targets |
 
 ## The direct specialization
 
@@ -37,6 +39,8 @@ No commutation between $D$ and complex conjugation is assumed. For each $n$ it s
 
 [RankTwo.lean](RankTwo.lean) checks the imaginary part of the polylogarithm series, a one-variable translation criterion, lower-block coefficient cancellation, two matrix operations, a nonsplitting obstruction and a dimension lemma for stable subspaces with nonzero coordinate projections. It does not formalize the identification of the entire Hodge group.
 
+[TwoRoots.lean](TwoRoots.lean) checks that the depth-one series law and the velocity law in even weights give the two required derivations. The proof specializes to the identity and complex conjugation. In weight $s=2n+2$ their difference acts by $8s\beta(s)$ on the target beta value and vanishes on earlier ones. The direct proof only evaluates the law at the two fourth roots $i$ and $-i$. It does not use independence of the entire Dirichlet family. The unverified steps are the imports and applications in the direct and full build targets.
+
 ## A finite orbit criterion
 
 The following separate argument is given in prose. Let $t\ne0$ and $x=(x_1,\ldots,x_d)$, with $d\ge1$ and distinct positive integer weights $s_j$. Consider the two maps
@@ -56,6 +60,8 @@ export BETA_BUILD="$PWD/../beta-build"
 bash verify.sh core
 bash verify.sh statement
 bash verify.sh quarter
+bash verify.sh roots
+bash verify.sh direct
 bash verify.sh velocity
 bash verify.sh full
 ```
@@ -63,7 +69,7 @@ bash verify.sh full
 For existing checkouts, run the following from the pinned mathlib root after fetching its cache. Use a fresh output directory for an independent replay. The verifier reuses previously compiled upstream modules within a build directory. The full target requires 3,665 upstream source modules and substantial resources.
 
 ```bash
-lake env python3 /path/to/even-beta-periods/verify.py quarter /path/to/openai-math --out /path/to/new-output
+lake env python3 /path/to/even-beta-periods/verify.py roots /path/to/openai-math --out /path/to/new-output
 ```
 
 - [Pinned mathlib version](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612)
