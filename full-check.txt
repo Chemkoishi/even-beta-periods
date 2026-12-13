@@ -1,0 +1,18 @@
+'OAI.NumberTheory.Transcendence.MixedTate.DirichletOverOne.assembled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'EvenBeta.algebraic_independence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.algebraic_independence_qbar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.algebraic_independence_mzv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.transcendental_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.transcendental_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.NumberTheory.Transcendence.MixedTate.PolylogVelocityTheorem.assembled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'EvenBeta.direct_all_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.direct_all_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.NumberTheory.Transcendence.MixedTate.Hoffman.FreeGenerators.assembled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'EvenBeta.joint_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.stable_all' depends on axioms: [propext, Classical.choice, Quot.sound]
