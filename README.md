@@ -1,16 +1,44 @@
-# Even Dirichlet beta values as rank-two periods
+# Algebraic independence of even Dirichlet beta values in Lean 4
 
 **Han Yuxiang and Mao Zhimou, with assistance from ChatGPT 6.3 Astra**
 
-**Lean 4 update · 13 December 2026**
+**13 December 2026 · Lean 4.34.1 · PASS full**
 
-[Verification guide and proof outline](LEAN.md) · [Conditional specialization](EvenBetaOne.lean) · [Two-root criterion](QuarterTurn.lean) · [Even-weight reduction](TwoRoots.lean) · [Path identities](PathBeta.lean) · [Orbit criterion](Orbit.lean) · [Joint independence](Joint.lean) · [Full build target](EvenBeta.lean)
+[Proof and replay guide](LEAN.md) · [Final axiom reports](full-check.txt) · [Two-root proof](BetaDirect.lean) · [Dirichlet proof](EvenBeta.lean) · [Joint theorem](JointFull.lean)
 
-Lean 4.34.1 checked 52 axiom reports through the velocity stage (51 distinct declarations). In particular, the exact OpenAI/math proposition `DirichletOverOne` implies algebraic independence of the even beta family and transcendence at every positive even integer. The proof of that upstream proposition still needs an end-to-end check in this project. The identity between the upstream path difference and $2i\beta(2n+2)$ is now checked without a velocity assumption. [AtI.lean](AtI.lean) deduces independence directly from `PolylogVelocityTheorem` using only $i$ and $-i$. [EvenBetaVelocity.lean](EvenBetaVelocity.lean) reaches the same conclusion through the general Fourier argument with the same hypothesis. The geometric dependency used an alternate kernel-checked proof of one lemma, documented in [LEAN.md](LEAN.md). The two-map stability criterion is proved for the infinite family, and the additional upstream hypothesis `Hoffman.FreeGenerators` together with `DirichletOverOne` gives joint independence of $\pi$, odd zeta values from 3 onward and all positive even beta values. Stability at the numerical point follows conditionally. No unconditional numerical claim is made on the basis of these checks alone.
+## Verified statements
+
+Let $b_n=\beta(2n+2)$ for $n\ge 0$, with the classical real series
+
+$$
+b_n=\sum_{m=0}^{\infty}\frac{(-1)^m}{(2m+1)^{2n+2}}.
+$$
+
+Every positive even value of the Dirichlet beta function is transcendental over $\mathbb Q$. This includes Catalan's constant $b_0$. More strongly, the following family is jointly algebraically independent over $\overline{\mathbb Q}$
+
+$$
+\pi,\quad \zeta(3),\zeta(5),\ldots,\quad \beta(2),\beta(4),\ldots .
+$$
+
+In particular, every nonzero polynomial with algebraic coefficients in finitely many distinct coordinates has nonzero value. The beta family alone is independent even over the compositum of the field of one-motivic periods and the multiple zeta field, written `F1 ⊔ mzvField` in the sources.
+
+## From polylogarithms to beta values
+
+The [path identity](PathBeta.lean) gives $\operatorname{Li}_s(i)-\operatorname{Li}_s(-i)=2i\beta(s)$ for $s=2n+2$. [AtI.lean](AtI.lean) and [TwoRoots.lean](TwoRoots.lean) specialize the upstream velocity law at these two fourth roots. For each $n$ the resulting difference of derivations vanishes on the coefficient field and all earlier $b_m$, and sends $b_n$ to $8s b_n\ne 0$. This provides a triangular system for [the differential criterion](QuarterTurn.lean). [BetaDirect.lean](BetaDirect.lean) supplies the proved velocity theorem.
+
+The second route [identifies the series](EvenBetaCore.lean) with the primitive character of conductor four and restricts the general Dirichlet theorem to this family. [JointFull.lean](JointFull.lean) also uses the upstream Hoffman generators to include odd zeta values and $\pi$.
+
+## Verification and credit
+
+The general Dirichlet, velocity and Hoffman results and the Catalan specialization come from [OpenAI/math at the pinned revision](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1). This project gives explicit specializations, a two-root derivation and the joint assembly. The two beta routes share the same deep arithmetic input. We make no priority claim for the underlying theorems.
+
+The compact build used 3,665 upstream modules and completed 12 stages. The 70 axiom reports cover 69 distinct declarations and list only `propext`, `Classical.choice` and `Quot.sound`. The final results have no conjectural premises. To fit local memory, 19 upstream files were processed in a separate build tree, including omission of five unused lemmas. [LEAN.md](LEAN.md) lists the changes, source digest, reproduction commands and a direct check with the series written out. The [explicit bounded certificates](Bounds.md) are independent of this argument.
+
+---
 
 ## Original rank-two research note
 
-We compute a mixed Hodge group unconditionally. **Algebraic independence of the numbers is conditional.** The arithmetic argument uses specified inputs from two recent preprints. We have not independently verified those inputs. No priority claim is made.
+The alternative numerical argument below is conditional on (C) and (P). The Lean proofs above use a different route. This archive preserves the geometric motivation and does not claim formal verification of the entire Hodge-group calculation.
 
 ## Statement
 
