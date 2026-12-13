@@ -20,6 +20,7 @@ STAGES = [
     ('hodge', 'Geo.Deligne.AlgHodge', ['GeoCheck']),
     ('direct', 'MixedTate.Dirichlet.Velocity', ['AtI']),
     ('velocity', 'MixedTate.Dirichlet.Proof', ['EvenBetaVelocity']),
+    ('comparison', 'Deep.Absolute.PPBatch', ['ComparisonCheck','BetaCertificate']),
     ('full', 'Proofs.CommonPeriodFields', ['EvenBeta','BetaDirect','JointFull']),
 ]
 ALLOWED = {'propext','Classical.choice','Quot.sound'}
@@ -59,7 +60,8 @@ def main():
     out=args.out.resolve()
     compact=os.environ.get('BETA_COMPACT') == '1'
     if compact:
-        out=out/'compact-v1'
+        out=out/'compact-v3'
+        from compact import patches
     def proof_source(path):
         before="""  rw [dRFunit, dRinc, unit_naturality, LogToD, dRunit, restrict_fullUnit]
   rfl"""
@@ -73,6 +75,18 @@ def main():
         data=data.replace(before.encode(),after.encode(),1)
         if hashlib.sha256(data).hexdigest()!='7a881d96501f900898caef535326204fd7029bedf542baabfcd84579437a7bc0':
             raise ValueError('Unexpected AlgHodge proof')
+        work=out/'proof-source'
+        (work/path).parent.mkdir(parents=True,exist_ok=True)
+        (work/path).write_bytes(data)
+        return work
+    def compact_source(path,config):
+        original,modified,before,after=config
+        data=(base/path).read_bytes().replace(b'\r\n',b'\n')
+        if hashlib.sha256(data).hexdigest()!=original:
+            raise ValueError('Unexpected input '+str(path))
+        data=data.replace(before.encode(),after.encode(),1)
+        if hashlib.sha256(data).hexdigest()!=modified:
+            raise ValueError('Unexpected refactoring '+str(path))
         work=out/'proof-source'
         (work/path).parent.mkdir(parents=True,exist_ok=True)
         (work/path).write_bytes(data)
@@ -127,11 +141,17 @@ def main():
         o.parent.mkdir(parents=True,exist_ok=True)
         if compact and not local and path.as_posix()=='OAI/NumberTheory/Transcendence/Geo/Deligne/AlgHodge.lean':
             cwd=proof_source(path)
+        if compact and not local:
+            k=path.as_posix().removeprefix('OAI/NumberTheory/Transcendence/')
+            if k in patches:
+                cwd=compact_source(path,patches[k])
         cmd=['lean']+([] if local else ['-DautoImplicit=false'])+['-o',str(o),str(path)]
         if os.environ.get('BETA_SERIAL') == '1':
             cmd[1:1]=['-j1','-DElab.async=false']
         if os.environ.get('BETA_MEMORY_MB'):
             cmd.insert(1,'-M'+str(int(os.environ['BETA_MEMORY_MB'])))
+        if os.environ.get('BETA_HEARTBEATS'):
+            cmd.insert(1,'-DmaxHeartbeats='+str(int(os.environ['BETA_HEARTBEATS'])))
         result=sp.run(cmd,cwd=cwd,stdout=sp.PIPE,stderr=sp.STDOUT)
         log=result.stdout.decode('utf8',errors='replace')
         o.with_suffix('.log').write_text(log,encoding='utf8')
@@ -145,7 +165,7 @@ def main():
         done.write_text(OAI)
         return 0
     if compact:
-        print('BETA_COMPACT=1: alternate proof of Geo.dRinc_unit, isolated output',flush=True)
+        print('BETA_COMPACT=1: Geo.dRinc_unit and compact.py, isolated output',flush=True)
     start=0
     tests=0
     for label,end,local in steps:
