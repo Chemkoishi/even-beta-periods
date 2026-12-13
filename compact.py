@@ -71,4 +71,75 @@ lemma batch_morph (n : ℕ) :
       (X.HShift (V p n L).cdga.cx.Rsections h)
       (batch p n L (X.shift d) i) (batch p n L X j)
       (PM.shift_period p (fine L) n (baseO p) h) x"""),
+    'Deep/Absolute/PPOmegaAction.lean': (
+        '5f21f6e356de98a0829ffaedbdc5bdd422fc8cef38fbd263d593fefd0dbff9cc',
+        '80b327d63dec19465f6e10faa061cfc4a129ed6395b344424f5b1fefe6f61acd',
+        None, [
+            (67, 82, None),
+            (85, 97, None),
+        ]),
+    'Deep/Absolute/ComparisonProof.lean': (
+        'aa7c230fbe0a1d88af1d58d99416f50177486fe725bfec0c7b4470ee38459759',
+        '0b3313215eaf6619c6c7e97137f5bef9e55d1605057c318de56d09a44962b573',
+        None, [
+            (20, 20, """private lemma cut_transfer {J : Type*} [Category* J]
+    {A B A' B' : Jᵒᵖ ⥤ Cx.{0}} {T : Jᵒᵖ ⥤ Cx} (ea : A = A') (eb : B = B')
+    (f : Cx.NatX B' T) {u : Cx.NatX A B} {v : Cx.NatX A' B'}
+    (e : HEq u v) (h : f.comp v = 0) :
+    (Eq.mpr (congrArg (fun R => Cx.NatX R T) eb) f).comp u = 0 := by
+  subst A' B'
+  cases eq_of_heq e
+  exact h
+
+private lemma cut_hyper_heq {J : Type*} [Category* J]
+    {A B : DiffSpace.SheafTheory} (u : A.Hom B) (X : J ⥤ DiffSpace) :
+    HEq (u.hyper.eval X) (u.hom.pre X).rg := HEq.rfl
+"""),
+            (25, 27, """      ((S.cut d).ι.hyper.eval X) = 0 :=
+  cut_transfer ((S.cut d).sh.hyper_eval X) (S.hyper_eval X) f
+    (cut_hyper_heq (S.cut d).ι X) h
+"""),
+            (84, 86, """  f.of_rg (Int.castRingHom _) (Int.castRingHom _)
+    (fun _ _ _ _ m => HEq m f.coeffArrow.rg) HEq.rfl
+"""),
+            (159, 165, """universe wv
+private lemma view_heq_aux {A : Type*} {B D : Type wv} [Add A] [a : Add B] [d : Add D]
+    {f : A ≃+ B} {g : A ≃+ D}
+    (hb : B = D) (had : HEq a d) (hf : HEq f g) (x : A) : HEq (f x) (g x) := by
+  subst D
+  cases eq_of_heq had
+  cases eq_of_heq hf
+  rfl
+
+private lemma hAdd_heq {I : Type*} [Category* I]
+    (G : J ⥤ I) {U V : Iᵒᵖ ⥤ Cx.{0}} (e : U = V) :
+    HEq (inferInstance : Add (H G Y i U)) (inferInstance : Add (H G Y i V)) := by
+  subst V
+  exact HEq.rfl
+
+private lemma view_heq {I : Type*} [Category* I] {S : LogSch}
+    (G : J ⥤ I) (F : I ⥤ LogFam S) :
+    HEq (snViewAux F G Y i) (view G Y i (LogFam.coeffs F)) := HEq.rfl
+
+private lemma differentialView_heq {I : Type*} [Category* I] {S : LogSch}
+    (G : J ⥤ I) (F : I ⥤ LogFam S)
+    (x : ((LogFam.coeffs F).pre G).hcell Y i) :
+    HEq (snViewAux F G Y i x) x := by
+  refine HEq.trans (view_heq_aux (f := snViewAux F G Y i) (g := view G Y i (LogFam.coeffs F))
+    (congrArg (fun R => (H G Y i R : Type _)) (LogFam.DR_eq F))
+    (hAdd_heq Y G (i := i) (LogFam.DR_eq F)) (view_heq Y G F) x) ?_
+  exact HEq.rfl
+"""),
+            (172, 174, """  differentialView_heq Y X (snF p) x
+"""),
+        ]),
 }
+
+def rewrite(data,before,after):
+    if before is not None:
+        return data.replace(before.encode(),after.encode(),1)
+    # Python slices of the original LF source, applied from the end.
+    lines=data.decode().split('\n')
+    for i,j,text in reversed(after):
+        lines[i:j]=[] if text is None else text.split('\n')
+    return '\n'.join(lines).encode()
