@@ -1,0 +1,6 @@
+'OAI.NumberTheory.Transcendence.Deep.Period.snView' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.NumberTheory.Transcendence.Deep.Period.snClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.NumberTheory.Transcendence.Deep.Weave.pay_morph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.NumberTheory.Transcendence.Deep.Period.batch_morph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.short_vector_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.no_bounded_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
