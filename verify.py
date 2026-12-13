@@ -61,7 +61,7 @@ def main():
     compact=os.environ.get('BETA_COMPACT') == '1'
     if compact:
         out=out/'compact-v3'
-        from compact import patches
+        from compact import patches, rewrite
     def proof_source(path):
         before="""  rw [dRFunit, dRinc, unit_naturality, LogToD, dRunit, restrict_fullUnit]
   rfl"""
@@ -84,7 +84,7 @@ def main():
         data=(base/path).read_bytes().replace(b'\r\n',b'\n')
         if hashlib.sha256(data).hexdigest()!=original:
             raise ValueError('Unexpected input '+str(path))
-        data=data.replace(before.encode(),after.encode(),1)
+        data=rewrite(data,before,after)
         if hashlib.sha256(data).hexdigest()!=modified:
             raise ValueError('Unexpected refactoring '+str(path))
         work=out/'proof-source'
