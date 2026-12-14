@@ -21,7 +21,7 @@ STAGES = [
     ('direct', 'MixedTate.Dirichlet.Velocity', ['AtI']),
     ('velocity', 'MixedTate.Dirichlet.Proof', ['EvenBetaVelocity']),
     ('comparison', 'Deep.Absolute.PPBatch', ['ComparisonCheck','BetaCertificate']),
-    ('full', 'Proofs.CommonPeriodFields', ['EvenBeta','BetaDirect','JointFull']),
+    ('full', 'Proofs.CommonPeriodFields', ['EvenBeta','BetaDirect','JointFull','Normalized']),
 ]
 ALLOWED = {'propext','Classical.choice','Quot.sound'}
 def check_report(src, log):
@@ -38,6 +38,43 @@ def check_report(src, log):
         if extra:
             raise ValueError(f'{name} depends on {extra}')
     return len(names)
+
+def lock_build(out):
+    lock=(out/'writer.lock').open('a+b')
+    try:
+        lock.seek(0)
+        if os.name=='nt':
+            import msvcrt
+            msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+        else:
+            import fcntl
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except OSError as exc:
+        lock.close()
+        raise SystemExit(f'Cannot acquire the build lock in {out}: {exc}')
+    return lock
+
+def stamp(o, key):
+    # All pinned OAI modules in this build use Lean's module system.
+    h=hashlib.sha256(key.encode())
+    for suffix in ('.olean','.olean.private','.olean.server','.ir','.ir.sig','.log'):
+        try:
+            data=o.with_suffix(suffix).read_bytes()
+        except FileNotFoundError:
+            return None
+        if not data and suffix!='.log':
+            return None
+        h.update(hashlib.sha256(data).digest())
+    return h.hexdigest()
+
+def commit_stamp(o, key):
+    result=stamp(o,key)
+    if not result:
+        raise ValueError('Incomplete Lean output for '+str(o))
+    tmp=o.with_suffix('.verified.tmp')
+    tmp.write_text(result,encoding='ascii')
+    tmp.replace(o.with_suffix('.verified'))
+    return result
 
 def git(repo,*args):
     return sp.check_output(['git','-C',str(repo),*args]).decode().strip()
@@ -116,7 +153,7 @@ def main():
         visit(PREFIX+mod)
         for f in local:
             for n in imports((ROOT/(f+'.lean')).read_text(encoding='utf8')):
-                if not n.startswith(('EvenBeta','RankTwo','QuarterTurn','TwoRoots','AtI','Orbit','Joint','PathBeta')):
+                if not n.startswith(('EvenBeta','RankTwo','QuarterTurn','TwoRoots','AtI','Orbit','Joint','PathBeta','BetaDirect')):
                     visit(n)
         steps.append((label,len(modules),local))
         if args.stage==label:
@@ -133,11 +170,11 @@ def main():
     # A dedicated output folder prevents an old olean from masking a failed build.
     out.mkdir(parents=True,exist_ok=True)
     os.environ['LEAN_PATH']=str(out)+os.pathsep+os.environ['LEAN_PATH']
+    writer=lock_build(out)
+    verified={}
     def compile_file(cwd,path,local=False):
         o=out/path.with_suffix('.olean')
-        done=o.with_suffix('.ok')
-        if not local and done.exists() and o.exists() and done.read_text()==OAI:
-            return 0
+        done=o.with_suffix('.verified')
         o.parent.mkdir(parents=True,exist_ok=True)
         if compact and not local and path.as_posix()=='OAI/NumberTheory/Transcendence/Geo/Deligne/AlgHodge.lean':
             cwd=proof_source(path)
@@ -145,6 +182,17 @@ def main():
             k=path.as_posix().removeprefix('OAI/NumberTheory/Transcendence/')
             if k in patches:
                 cwd=compact_source(path,patches[k])
+        if not local:
+            data=(cwd/path).read_bytes().replace(b'\r\n',b'\n')
+            dep=[verified[modules[n]] for n in imports(data.decode('utf8')) if n.startswith('OAI.')]
+            key='|'.join([OAI,ML,version,path.as_posix(),hashlib.sha256(data).hexdigest(),*dep])
+            if done.is_file():
+                actual=stamp(o,key)
+                if actual and done.read_bytes()==actual.encode():
+                    verified[path]=actual
+                    return 0
+                done.unlink()
+            print('Building '+str(path),flush=True)
         cmd=['lean']+([] if local else ['-DautoImplicit=false'])+['-o',str(o),str(path)]
         if os.environ.get('BETA_SERIAL') == '1':
             cmd[1:1]=['-j1','-DElab.async=false']
@@ -162,7 +210,7 @@ def main():
             raise ValueError('Check failed for '+str(path))
         if local:
             return check_report(cwd/path,log)
-        done.write_text(OAI)
+        verified[path]=commit_stamp(o,key)
         return 0
     if compact:
         print('BETA_COMPACT=1: Geo.dRinc_unit and compact.py, isolated output',flush=True)
