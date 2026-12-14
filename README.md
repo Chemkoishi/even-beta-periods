@@ -2,7 +2,7 @@
 
 **Han Yuxiang and Mao Zhimou, with assistance from ChatGPT 6.3 Astra**
 
-**13 December 2026 · Lean 4.34.1 · PASS full**
+**14 December 2026 · Lean 4.34.1 · PASS full**
 
 [Proof and replay guide](LEAN.md) · [Final axiom reports](full-check.txt) · [Two-root proof](BetaDirect.lean) · [Dirichlet proof](EvenBeta.lean) · [Joint theorem](JointFull.lean)
 
@@ -22,6 +22,16 @@ $$
 
 In particular, every nonzero polynomial with algebraic coefficients in finitely many distinct coordinates has nonzero value. The beta family alone is independent even over the compositum of the field of one-motivic periods and the multiple zeta field, written `F1 ⊔ mzvField` in the sources.
 
+## Dividing by powers of pi
+
+The [normalization proof](Normalized.lean) also gives joint algebraic independence over $\overline{\mathbb Q}$ of
+
+$$
+\pi,\quad \zeta(3),\zeta(5),\ldots,\quad \frac{\beta(2)}{\pi^2},\frac{\beta(4)}{\pi^4},\ldots .
+$$
+
+Each denominator is nonzero and belongs to the coefficient field because that field contains $\pi^2$. The same derivations therefore separate the rescaled family. This corollary replaces the beta coordinates. Including both versions alongside $\pi$ would introduce the relation $\pi^{2n+2}c_n=b_n$ for $c_n=b_n/\pi^{2n+2}$. See the [four axiom reports](normalized-check.txt).
+
 ## From polylogarithms to beta values
 
 The [path identity](PathBeta.lean) gives $\operatorname{Li}_s(i)-\operatorname{Li}_s(-i)=2i\beta(s)$ for $s=2n+2$. [AtI.lean](AtI.lean) and [TwoRoots.lean](TwoRoots.lean) specialize the upstream velocity law at these two fourth roots. For each $n$ the resulting difference of derivations vanishes on the coefficient field and all earlier $b_m$, and sends $b_n$ to $8s b_n\ne 0$. This provides a triangular system for [the differential criterion](QuarterTurn.lean). [BetaDirect.lean](BetaDirect.lean) supplies the proved velocity theorem.
@@ -32,7 +42,7 @@ The second route [identifies the series](EvenBetaCore.lean) with the primitive c
 
 The general Dirichlet, velocity and Hoffman results and the Catalan specialization come from [OpenAI/math at the pinned revision](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1). This project gives explicit specializations, a two-root derivation and the joint assembly. The two beta routes share the same deep arithmetic input. We make no priority claim for the underlying theorems.
 
-The compact build used 3,665 upstream modules and completed 12 stages. The 70 axiom reports cover 69 distinct declarations and list only `propext`, `Classical.choice` and `Quot.sound`. The final results have no conjectural premises. To fit local memory, 19 upstream files were processed in a separate build tree, including omission of five unused lemmas. [LEAN.md](LEAN.md) lists the changes, source digest, reproduction commands and a direct check with the series written out. The [explicit bounded certificates](Bounds.md) are independent of this argument.
+The compact build passed 12 stages. The latest run reused 3,663 upstream modules and rebuilt the last two and all 18 project files. A [kernel replay](audit/replay.txt) rechecked 405 declarations above the compiled upstream dependencies, including the assembly of the three general theorems. The 74 axiom reports cover 73 distinct declarations and list only `propext`, `Classical.choice` and `Quot.sound`. The final results have no conjectural premises. To fit local memory, 19 upstream files were processed in a separate build tree, including omission of five unused lemmas. [LEAN.md](LEAN.md) lists the changes, source digest, reproduction commands and a direct check with the series written out. The [explicit bounded certificates](Bounds.md) are independent of this argument.
 
 ---
 
