@@ -1,0 +1,28 @@
+loading 596 upstream imports before assembly
+loading final modules
+axiom propext
+axiom Quot.sound
+axiom Classical.choice
+visited 50000
+visited 100000
+visited 150000
+visited 200000
+found 245609 declarations reachable from 13 targets
+replaying 405 reachable assembly and project declarations
+checked OAI.NumberTheory.Transcendence.MixedTate.DirichletOverOne.assembled
+checked OAI.NumberTheory.Transcendence.MixedTate.PolylogVelocityTheorem.assembled
+checked OAI.NumberTheory.Transcendence.MixedTate.Hoffman.FreeGenerators.assembled
+checked EvenBeta.algebraic_independence
+checked EvenBeta.algebraic_independence_qbar
+checked EvenBeta.algebraic_independence_mzv
+checked EvenBeta.transcendental_beta
+checked EvenBeta.transcendental_even
+checked EvenBeta.direct_all_even
+checked EvenBeta.direct_all_independent
+checked EvenBeta.joint_all
+checked EvenBeta.stable_all
+checked EvenBeta.independent_div
+checked EvenBeta.normalized_independent
+checked EvenBeta.normalized_transcendental
+checked EvenBeta.normalized_joint
+PASS kernel replay of assembly and project proofs
