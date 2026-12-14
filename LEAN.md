@@ -1,11 +1,11 @@
 # Even Dirichlet beta values in Lean 4
 
 **Han Yuxiang and Mao Zhimou, with assistance from ChatGPT 6.3 Astra.**  
-13 December 2026. The general Dirichlet theorem, its proof framework and the original Catalan reindexing are due to OpenAI/math. We make no priority claim for those results.
+14 December 2026. The general Dirichlet theorem, its proof framework and the original Catalan reindexing are due to OpenAI/math. We make no priority claim for those results.
 
 ## Verification status
 
-**PASS full, 70 cumulative axiom reports.** The Windows build with Lean 4.34.1 completed all twelve stages. Its 70 reports cover 69 distinct declarations because `EvenBeta.path_series` occurs twice. They list only `propext`, `Classical.choice` and `Quot.sound`. The types of the final theorems matter as much as the reports. An explicit premise would not appear among the axioms.
+**PASS full, 74 cumulative axiom reports.** The Windows build with Lean 4.34.1 completed all twelve stages. Its 74 reports cover 73 distinct declarations because `EvenBeta.path_series` occurs twice. They list only `propext`, `Classical.choice` and `Quot.sound`. The types of the final theorems matter as much as the reports. An explicit premise would not appear among the axioms.
 
 - [EvenBeta.lean](EvenBeta.lean) applies `DirichletOverOne.assembled`. For every natural $s$ with $s>0$ and $s$ even, `transcendental_beta` proves that $\beta(s)$ is transcendental over $\mathbb Q$. The theorem `transcendental_even` spells out the series. The entire family is algebraically independent over $\mathbb Q$ and, after complex embedding, over $\overline{\mathbb Q}$ and the compositum `F1 ⊔ mzvField`.
 - [BetaDirect.lean](BetaDirect.lean) obtains the same strong family result and the individual theorem by applying `PolylogVelocityTheorem.assembled` at $i$ and $-i$. Both routes use the same underlying velocity theorem.
@@ -26,7 +26,7 @@ The finite certificates in [Bounds.md](Bounds.md) are a separate calculation. [B
 | direct | [Apply the upstream velocity theorem at the two fourth roots](AtI.lean) | [4 reports](direct-check.txt) |
 | velocity | [Use the upstream Fourier argument](EvenBetaVelocity.lean) | [2 reports](velocity-check.txt) |
 | comparison | Period comparison maps and two general certificate lemmas | [6 reports](comparison-check.txt) |
-| full | Assembled proofs, both beta routes, joint independence and stability | [12 reports](full-check.txt) |
+| full | Assembled proofs, both beta routes, joint independence and stability, plus [normalized values](Normalized.lean) | [12 reports](full-check.txt) + [4 reports](normalized-check.txt) |
 
 ## The direct specialization
 
@@ -88,16 +88,45 @@ The recorded build used `BETA_COMPACT=1` after kernel memory limits prevented an
 
 In total 19 source files have variants, one in `verify.py` and 18 in `compact.py`. Five unused lemmas are omitted from the compact copies. These are `trunc_preserves`, `rg_toTrunc_cut` and `snTruncate_zero` in `Deep/Absolute/PPOmegaAction`, `toBundle_apply` in `Deep/Relative/ChartModel` and `BETIsoZ_δB` in `Deep/Artin/Cross`. No axiom replaces an omitted proof. Unset `BETA_COMPACT` to request the original upstream sources. That mode has no recorded full pass here.
 
-The SHA-256 digest for the recorded verification sources is `f447e8bb0f20b6cf7e65c3b0be8a299af061f26372e4a6c99f2cce1244254314`. Concatenate all top-level `*.lean` files plus `compact.py` and `verify.py` in a single list sorted by filename, converting CRLF to LF. The digest excludes reports, documentation, upstream sources and compiled files. The verifier reuses upstream artifacts based on the pinned commit. Always choose a new output directory for an independent replay or after changing any variant.
+The SHA-256 digest for the recorded verification sources is `4afef395d329525efefb0333287660c9a4036466490da21e377bc347bd02600d`. Concatenate all top-level `*.lean` files plus `compact.py` and `verify.py` in a single list sorted by filename, converting CRLF to LF. The digest excludes reports, documentation, upstream sources and compiled files.
+
+## Resuming a build
+
+This was an incremental run. The local migration checked the previous successful 3,665-module build against the pinned source tree, dependency order, compiler headers, compact variants, logs and a second reading of the artifact hashes. It reused 3,663 of those modules. Lean rebuilt `PeriodsAndApproximation`, `CommonPeriodFields` and all 18 project files. The 74 reports match the published records.
+
+The verifier locks the output directory for one writer. It checks a SHA-256 record for each upstream module against the Lean build, both repository revisions, the actual source, direct upstream dependencies and six files (`.olean`, `.olean.private`, `.olean.server`, `.ir`, `.ir.sig` and `.log`). Only a successful compilation writes a new record, via atomic replacement. Old `.ok` files alone are ignored. Use a new output directory for a clean run. These local hashes detect accidental corruption and assume a trusted build directory and mathlib cache.
+
+On Windows the core test rejected a second writer. A forced low-memory failure left no success record. Resumption rebuilt five modules, a warm run rebuilt zero, and truncating one `.olean.server` or removing one `.ir.sig` from the terminal module caused exactly one rebuild in each run. All four successful runs passed the 17 core checks.
+
+## Kernel replay of the assembly and project proofs
+
+The [replay program](audit/Assembly.lean) follows types and bodies from 13 project theorems, including private dependencies. It visited 245,609 declarations and saw only the same three axioms. It rejects any unsafe or partial declaration it reaches.
+
+For an additional check, it loads the 596 distinct upstream imports outside the ten assembly modules. It rejects a base containing any assembly module or project target. Lean then replays the 405 reachable declarations outside that base and checks the types of the 13 targets and the assembled Dirichlet, polylogarithm velocity and Hoffman theorems. See the [run log](audit/replay.txt).
+
+The replay trusts the earlier compiled modules. A separate attempt to replay the full dependency graph from an empty environment exceeded the available memory budget. A dependency count is distinct from a count of declarations replayed by the kernel.
+
+Run after the compact full build below from the repository root. On Windows use the platform path separator and executable suffix. The recorded run used native compilation on Windows.
+
+```bash
+root=$PWD
+cd "$BETA_BUILD/ml"
+lake env lean -j1 -c "$BETA_BUILD/Assembly.c" -R "$root/audit" "$root/audit/Assembly.lean"
+lake env leanc -O2 -o "$BETA_BUILD/Assembly" "$BETA_BUILD/Assembly.c"
+export BETA_BUILD
+lake env bash -c 'export LEAN_PATH="$BETA_BUILD/oleans/compact-v3:$LEAN_PATH" && "$BETA_BUILD/Assembly" "$BETA_BUILD/upstream"'
+cd "$root"
+```
 
 ## Checking the statements with explicit series
 
-The following extra check ran after the full build. Its three reports have the same three standard axioms and are counted separately from the 70 above. In the joint family, `none` selects $\pi$, `some (.inl n)` selects an even beta value and `some (.inr n)` selects an odd zeta value.
+The following extra check ran after the full build. Its five reports have the same three standard axioms and are counted separately from the 74 above. In the joint family, `none` selects $\pi$, `some (.inl n)` selects an even beta value and `some (.inr n)` selects an odd zeta value.
 
 ```lean
 import EvenBeta
 import BetaDirect
 import JointFull
+import Normalized
 
 noncomputable def b (n : ℕ) : ℝ := ∑' k : ℕ, (-1 : ℝ)^k / (2*k+1)^(2*n+2)
 theorem series_only : AlgebraicIndependent ℚ b := EvenBeta.algebraic_independence
@@ -107,6 +136,15 @@ theorem joint_series_only :
     AlgebraicIndependent ↥(algebraicClosure ℚ ℂ) (fun j : Option (ℕ ⊕ ℕ) =>
       j.elim (Real.pi : ℂ) (Sum.elim (fun n => (b n : ℂ)) (fun n : ℕ =>
         riemannZeta (2*(n : ℂ)+3)))) := EvenBeta.joint_all
+theorem positive_even_series (s : ℕ) (hs : 0 < s) (he : Even s) :
+    Transcendental ℚ (∑' k : ℕ, (-1 : ℝ)^k / (2*k+1)^s) :=
+  EvenBeta.transcendental_beta s hs he
+theorem normalized_joint_series_only :
+    AlgebraicIndependent ↥(algebraicClosure ℚ ℂ) (fun j : Option (ℕ ⊕ ℕ) =>
+      j.elim (Real.pi : ℂ) (Sum.elim (fun n => (b n : ℂ) / (Real.pi : ℂ)^(2*n+2))
+        (fun n : ℕ => riemannZeta (2*(n : ℂ)+3)))) := EvenBeta.normalized_joint
+#print axioms positive_even_series
+#print axioms normalized_joint_series_only
 #print axioms series_only
 #print axioms catalan_check
 #print axioms joint_series_only
