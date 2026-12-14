@@ -1,0 +1,4 @@
+'EvenBeta.independent_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.normalized_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.normalized_transcendental' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EvenBeta.normalized_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
